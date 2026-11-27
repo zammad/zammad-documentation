@@ -49,11 +49,11 @@ Now start the stack to execute the restore process.
 Use a Web GUI
 -------------
 
-**Requires:** console access to the host system or Portainer access with the
-permission to deploy a container.
+**Requires:** console access to the host system or access to a graphical
+Docker front end that can deploy containers.
 
-This can be useful if you use Portainer to deploy Zammad and have limited access
-to the host system.
+This can be useful if you deployed Zammad with a graphical Docker front end
+and have limited access to the host system.
 
 Our example uses the tool `filebrowser <https://filebrowser.org/>`_, but any
 similar tool should work too. If you'd like to use such a tool permanently, make
@@ -67,40 +67,64 @@ sure to provide additional volumes for persistence (e.g. for their database).
 
 #. Deploy filebrowser
 
-   .. tabs::
+   Either run a one-off container from the console. It provides the volume of
+   **zammad-backup** and a port under which you want to access the web UI:
 
-      .. tab:: Via console
+   .. code-block:: console
 
-         Deploy the container and provide the volume of **zammad-backup** and a
-         port under which you want to access the web UI:
+      $ docker run --pull always -v <project>_zammad-backup:/srv -p 8089:80 filebrowser/filebrowser
 
-         .. code-block:: console
+   The volume is named after the Compose project of your stack, followed by
+   ``_zammad-backup``, e.g. ``zammad-docker-compose_zammad-backup`` for a
+   stack deployed from the cloned repository. ``--pull always`` gets you a
+   current image, see step 3.
 
-            $ docker run -v zammad-docker-compose_zammad-backup:/srv -p 8089:80 filebrowser/filebrowser
+   Or deploy a container from your Docker front end with these settings:
 
-      .. tab:: Via Portainer
-
-         In your Portainer web UI, go to **Containers** in the left menu and
-         click the ``Add container`` button.
-
-         Add the following information:
-
-         - Name: enter a name which is not already in use.
-         - Image: ``filebrowser/filebrowser``
-         - Map additional port: choose a port and map it to port ``80`` in the
-           container.
-         - Advanced container settings:
-
-           - Switch to **Volumes** and click the ``map additional volume`` button.
-           - Enter ``/srv`` in the container section and select the volume
-             containing ``zammad-backup``
-
-         - Finally, click on **Deploy the container**.
+   - Image: ``filebrowser/filebrowser``. Pull the image before deploying it,
+     so an older cached image isn't reused.
+   - Port mapping: a free host port mapped to port ``80`` in the container
+   - Volume: map the ``zammad-backup`` volume of the target stack to ``/srv``
+     in the container. It's the volume mounted at ``/var/tmp/zammad`` in that
+     stack's ``zammad-backup`` container, not just any volume whose name
+     contains ``zammad-backup``.
+   - Name: any name that is not already in use
 
 #. After the container is started, go to the web interface by using the IP
    address and the port you defined.
-#. Log in with the default credentials ``admin`` / ``admin``.
+#. Log in as ``admin``. Current filebrowser versions generate a random admin
+   password on first start and record it in the container log. Read it from
+   the log, e.g. from the console:
+
+   .. code-block:: console
+
+      $ docker logs <container-name>
+
+   In a graphical Docker front end, open the log of the filebrowser container
+   there instead.
 #. You should now see at least 2 .gz files including a timestamp.
+#. The backup files are written by the root user of the ``zammad-backup``
+   service, so filebrowser can't create folders in the volume yet. Grant write
+   access to the volume root for the user filebrowser runs as (user ID
+   ``1000``). While you prepare the restore the stack is stopped, so its
+   containers can't be entered from a console. Run the command in a one-off
+   container instead. From the Docker Compose CLI, in the stack's repository
+   folder, with the project name from the volume in step 1:
+
+   .. code-block:: console
+
+      $ docker compose -p <project> run --rm --no-deps zammad-backup chown 1000:1000 /var/tmp/zammad
+
+   ``--no-deps`` keeps the dependent services stopped. In a graphical Docker
+   front end, deploy a throwaway container from an image that runs as root,
+   e.g. ``alpine`` with the command ``chown 1000:1000 /var/tmp/zammad``, and
+   map the target stack's ``zammad-backup`` volume to ``/var/tmp/zammad`` as
+   the volume bullet in step 1 describes. Remove the container afterwards.
+
+   If you want to keep the current owner of the directory, use ``setfacl -m
+   u:1000:rwx /var/tmp/zammad`` instead of the ``chown``, from a throwaway
+   container whose image provides ``setfacl``. Don't make the backup files
+   themselves world-writable. Only their folder needs write access.
 #. Create a **New folder** by using the button on the left side. Name it
    ``restore``.
 #. Enter this folder and upload your backup files (on the top right corner with

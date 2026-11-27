@@ -183,13 +183,6 @@ using `Zammad hosting`_ for your and your customers' safety.
          (`example <https://github.com/zammad/zammad-docker-compose/blob/master/.env.dist>`_
          with further explanation) and specify the version number.
 
-      Updating Portainer based Installations
-         In your Zammad stack, click on **Pull and redeploy**, activate
-         **Re-pull image and redeploy** and click on **Update**.
-
-         .. figure:: /images/install/docker-compose/portainer/portainer-stack-update.png
-            :alt: Screenshot showing stack details with highlighted "Pull and redeploy" button and modal dialog.
-
       Updating Docker Compose based Installations
          .. code-block:: console
 
@@ -207,14 +200,34 @@ using `Zammad hosting`_ for your and your customers' safety.
 
             $ docker compose up -d
 
+      Updating Graphical UI based Installations
+         If you deployed the stack with a graphical Docker front end, pull
+         the updated images before or during the redeployment. Redeploying
+         alone keeps the images cached on the Docker host, so Zammad would
+         run the old version. Which files the redeployment uses depends on
+         how the stack was created:
+
+         - **Deployed from a repository**: redeploy the stack from the same
+           repository, so the front end fetches the updated files.
+         - **Created from a pasted Compose recipe**: when a release changes
+           the recipe, replace the Compose content with the current
+           `docker-compose.yml
+           <https://raw.githubusercontent.com/zammad/zammad-docker-compose/master/docker-compose.yml>`_
+           before redeploying. Keep dependency versions compatible with the
+           Zammad version you run: the recipe defaults track the latest
+           release, so pin variables like ``ELASTICSEARCH_VERSION`` in your
+           environment if you stay on an older ``VERSION``. Merge your own
+           adjustments and scenario settings into the fresh recipe first, in
+           the order described in the :ref:`Customizing the Zammad Stack
+           <customizing-stack>` section, or they are lost with the replaced
+           content.
+
       Rebuild Elasticsearch index (optional)
          Only needed if the release note tells you to rebuild the Elasticsearch
          index.
 
          .. Rebuild commands used in appendix/backup-and-restore/docker-compose-rst
          .. When changing, make sure to adjust the reference there as well
-
-         **Docker Compose:**
 
          Without specifying CPU cores:
 
@@ -228,19 +241,6 @@ using `Zammad hosting`_ for your and your customers' safety.
 
             $ docker compose run --rm zammad-railsserver bundle exec rake zammad:searchindex:rebuild[8]
 
-         **Portainer:**
-
-         Open the :ref:`console via Portainer's GUI <docker-run-commands>` with
-         the standard entrypoint ``/bin/bash`` and run:
-
-         Without specifying CPU cores:
-
-         .. code-block:: console
-
-            $ bundle exec rake zammad:searchindex:rebuild
-
-         With specifying CPU cores to use (example: 8):
-
-         .. code-block:: console
-
-            $ bundle exec rake zammad:searchindex:rebuild[8]
+         If you don't use the Docker Compose CLI, open a console on the
+         running ``zammad-railsserver`` container in your Docker front end
+         and run the same ``bundle exec`` commands there.

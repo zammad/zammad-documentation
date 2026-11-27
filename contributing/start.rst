@@ -95,6 +95,14 @@ Information about this language can be found at:
 - http://www.sphinx-doc.org/en/stable/rest.html
 - http://docutils.sourceforge.net/docs/user/rst/quickref.html
 
+Third-Party Tools
+^^^^^^^^^^^^^^^^^
+
+Instructions that involve a tool beyond Zammad are often better written by
+describing what Zammad needs and pointing to the vendor's own documentation
+for tool-specific steps, because screenshots and click paths of external UIs
+age quickly.
+
 Thanks! ❤ ❤ ❤
 
   Zammad Team

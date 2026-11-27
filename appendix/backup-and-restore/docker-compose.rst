@@ -34,25 +34,18 @@ stored in the volume of the **zammad-backup** container under
 ``/var/tmp/zammad``. To trigger a one-time backup manually, use one of the
 commands below, depending on your deployment method.
 
-.. tabs::
+In your Docker Compose directory, run:
 
-   .. group-tab:: Docker Compose
+.. code-block:: sh
 
-      In your Docker Compose directory, run:
-      
-      .. code-block:: sh
+   $ docker compose run --rm --env BACKUP_ONCE=true zammad-backup
 
-         $ docker compose run --rm --env BACKUP_ONCE=true zammad-backup
+If you don't use the Docker Compose CLI, open a console on the running
+``zammad-backup`` container in your Docker front end and run:
 
-   .. group-tab:: Portainer
-    
-      Open the :ref:`console via Portainer's GUI <docker-run-commands>` for the
-      ``zammad-backup`` container with the standard entrypoint ``/bin/bash``
-      and run:
+.. code-block:: sh
 
-      .. code-block:: sh
-
-         $ BACKUP_ONCE=true bin/docker-entrypoint zammad-backup
+   $ BACKUP_ONCE=true bin/docker-entrypoint zammad-backup
 
 Restore
 -------
@@ -81,35 +74,18 @@ Restore
    unavailable in search results. Use one of the commands below, depending on
    your deployment method.
 
-   .. tabs::
+   Without specifying CPU cores:
 
-      .. group-tab:: Docker Compose
+   .. code-block:: console
 
-         Without specifying CPU cores:
+      $ docker compose run --rm zammad-railsserver bundle exec rake zammad:searchindex:rebuild
 
-         .. code-block:: console
+   With specifying CPU cores to use (example: 8):
 
-            $ docker compose run --rm zammad-railsserver bundle exec rake zammad:searchindex:rebuild
+   .. code-block:: console
 
-         With specifying CPU cores to use (example: 8):
+      $ docker compose run --rm zammad-railsserver bundle exec rake zammad:searchindex:rebuild[8]
 
-         .. code-block:: console
-
-            $ docker compose run --rm zammad-railsserver bundle exec rake zammad:searchindex:rebuild[8]
-
-      .. group-tab:: Portainer
-
-         Open the :ref:`console via Portainer's GUI <docker-run-commands>` with
-         the standard entrypoint ``/bin/bash`` and run:
-
-         Without specifying CPU cores:
-
-         .. code-block:: console
-
-            $ bundle exec rake zammad:searchindex:rebuild
-
-         With specifying CPU cores to use (example: 8):
-
-         .. code-block:: console
-
-            $ bundle exec rake zammad:searchindex:rebuild[8]
+   If you don't use the Docker Compose CLI, open a console on the running
+   ``zammad-railsserver`` container in your Docker front end and run the
+   same ``bundle exec`` commands there.
