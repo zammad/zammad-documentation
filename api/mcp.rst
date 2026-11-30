@@ -63,7 +63,13 @@ column names what a tool does with the data: ``read`` changes nothing,
        knowledge base access.
    * - ``get_knowledge_base_answer``
      - read
-     - Reads one knowledge base answer in full, in the locale asked for.
+     - Reads a knowledge base answer in the locale asked for, or in the
+       agent's own or the knowledge base's primary locale where the
+       knowledge base lacks that one. Where the answer has no text in that
+       locale, its primary or another available translation is read.
+       ``detailed`` gives the text up to 8,000 characters and marks a
+       longer one as truncated, while ``concise`` gives only its start and
+       the counts.
    * - ``get_organization``
      - read
      - Reads an organization with its domain, VIP flag, note, custom fields and
@@ -130,8 +136,8 @@ column names what a tool does with the data: ``read`` changes nothing,
      - Adds tags to a ticket and removes tags from it.
    * - ``update_ticket``
      - write
-     - Changes state, priority, group, owner, pending time or custom fields of
-       a ticket.
+     - Changes title, state, priority, group, owner, pending time or custom
+       fields of a ticket.
 
 The three knowledge base tools, ``get_knowledge_base_answer``,
 ``link_knowledge_base_answer`` and ``search_knowledge_base``, appear only
