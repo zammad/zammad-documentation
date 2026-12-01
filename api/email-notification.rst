@@ -50,7 +50,8 @@ Response:
                         "user": "",
                         "password": "",
                         "domain": "zammad.example.com"
-                     }
+                     },
+                     "internal_only": false
                   }
                },
                "active": true
@@ -87,6 +88,11 @@ Response:
    the response above, ``sendmail`` (id ``2``) is now ``active: false``
    because ``smtp`` (id ``1``) was configured afterward.
 
+``internal_only`` is ``true`` for a channel which was verified with a
+``test_address`` of the admin's choice instead of the external test address,
+see *Internal-Only Server* below. Channels which were saved before Zammad
+7.4 have no such key.
+
 Configure
 ---------
 
@@ -100,8 +106,10 @@ Required permission: ``admin.channel_email``
    below. Other key names, such as ``new_configuration`` (the parameter
    name of the internal service class
    ``Service::System::SetEmailNotificationConfiguration``), are not
-   rejected with a validation error. The request fails with an unhandled
-   ``undefined method 'key?' for nil`` error instead.
+   rejected with a validation error. The check runs with an empty
+   configuration, fails to connect and answers ``result: invalid`` with
+   ``"invalid_field": {"host": true}``. A request without ``adapter``
+   answers with HTTP 422.
 
 .. code-block:: json
 
@@ -143,6 +151,87 @@ Response:
    outbound-only SMTP settings to it returns
    ``{"result": "failed", "reason": "inbound failed"}``, even when the
    outbound settings are correct.
+
+Internal-Only Server
+--------------------
+
+Some email servers only deliver to recipients inside the organization and
+refuse the test email to ``verify-external-smtp-sending@discard.zammad.org``,
+although host, port and login are correct. Such a refusal answers ``result:
+invalid``, ``refused: true`` and the reply of the server in ``message``:
+
+.. code-block:: json
+   :force:
+
+   # HTTP-Code 200 Ok
+
+   {
+      "result": "invalid",
+      "settings": {
+         "adapter": "smtp",
+         "options": {
+            "host": "smtp.example.com",
+            "port": 25,
+            "ssl": true,
+            "user": "zammad@example.com",
+            "password": "**********"
+         }
+      },
+      "message": "smtp.example.com: 554 5.7.1 Relay access denied",
+      "message_human": null,
+      "invalid_field": {},
+      "refused": true
+   }
+
+Only the ``smtp`` adapter has a way out of this: send the same request again
+with a top-level ``test_address``, and the test email goes to that address
+instead of the external one.
+
+.. code-block:: json
+
+   {
+      "adapter": "smtp",
+      "test_address": "admin@example.com",
+      "options": {
+         "host": "smtp.example.com",
+         "port": 25,
+         "ssl": true,
+         "user": "zammad@example.com",
+         "password": ""
+      }
+   }
+
+A server which accepts this email saves the channel as internal-only, the
+request answers ``{"result": "ok"}`` as in *Configure* above, and *List* then
+shows ``"internal_only": true`` for the channel.
+
+.. note::
+
+   With the ``smtp`` adapter, ``test_address`` has to be a valid email
+   address. Otherwise the request answers ``result: invalid`` with
+   ``"invalid_field": {"test_address": true}`` and sends no test email. The
+   address is used for the check only and is not stored.
+
+   ``internal_only`` is no request parameter: a value in the payload is
+   ignored, only an accepted ``test_address`` marks the channel as
+   internal-only. The ``sendmail`` adapter ignores ``test_address`` and
+   runs the usual check.
+
+   A server which refuses this address as well answers ``result: invalid``
+   without ``refused``.
+
+A notification channel which was verified this way sends every notification
+and system email through this server. Zammad neither falls back to another
+server nor holds an email back when the server refuses a recipient outside
+the organization, so for example a password reset to a customer is not
+delivered.
+
+.. note::
+
+   Before Zammad 7.4, the replies "Recipient address rejected" and "Sender
+   address rejected: Domain not found" passed the check with ``result: ok``
+   and the reply of the server in ``notice``. Both count as a refusal now,
+   and ``notice`` is no longer part of the response.
 
 Sender Address
 --------------
