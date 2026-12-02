@@ -49,8 +49,8 @@ order:
 - the ``Remote-User`` request header, which Zammad sees as ``HTTP_REMOTE_USER``
 - the ``X-Forwarded-User`` request header
 
-With the **SSO login source** setting in :ref:`sso-enable`, Zammad reads the
-user name from one of them only and ignores the others.
+With the **SSO login source** setting in :ref:`sso-enable`, you can select
+one of them; Zammad then ignores the others.
 
 Which one applies depends on your installation:
 
@@ -901,11 +901,12 @@ settings, which you save together with ``Submit``:
 Allowed SSO IP addresses
    The IP addresses or CIDR ranges that may sign in via SSO, typically your
    intranet. Zammad matches them against the client address it determines
-   for the request: the address of the user's browser if the authenticating
-   web server is a trusted proxy, otherwise the web server's address. In the
-   package installation, Apache runs on the Zammad host and is trusted by
-   default. For the Docker stack, :ref:`sso-docker-trusted-proxies` explains
-   which addresses belong there.
+   for the request: the address of the user's browser, provided that every
+   proxy in front of the authenticating web server is a trusted proxy,
+   otherwise the address of the untrusted proxy closest to Zammad. In the
+   package installation, browsers connect to Apache directly. For the Docker
+   stack, :ref:`sso-docker-trusted-proxies` explains which proxy has to be
+   trusted and which addresses belong in the list.
 
    The list only applies to requests that pass the authenticating web
    server, so make sure ``/auth/sso`` can't be reached any other way. By
