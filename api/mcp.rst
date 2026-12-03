@@ -131,6 +131,10 @@ column names what a tool does with the data: ``read`` changes nothing,
    * - ``send_shared_draft``
      - write
      - Sends the shared draft of a ticket as it is saved.
+   * - ``set_ticket_references``
+     - write
+     - Links a ticket to GitHub issues, GitLab issues or i-doit objects, and
+       removes such links. Only switched-on integrations can be used.
    * - ``set_ticket_tags``
      - write
      - Adds tags to a ticket and removes tags from it.
@@ -141,7 +145,8 @@ column names what a tool does with the data: ``read`` changes nothing,
 
 The three knowledge base tools, ``get_knowledge_base_answer``,
 ``link_knowledge_base_answer`` and ``search_knowledge_base``, appear only
-where a knowledge base is active.
+where a knowledge base is active. ``set_ticket_references`` appears only where
+at least one of the GitHub, GitLab or i-doit integrations is switched on.
 
 Limits
 ------
