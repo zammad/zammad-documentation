@@ -3,15 +3,15 @@ Install with Docker
 
 .. include:: /install/includes/hosted-services.rst
 
-Zammad can be deployed using Docker Compose. You can even use
-graphical Docker front ends like
-`Portainer <https://www.portainer.io/>`_.
+Zammad can be deployed using Docker Compose, either from the command line or
+from any graphical Docker front end that can create Compose stacks on a
+standalone Docker host. Docker Swarm is not supported.
 
 .. hint::
 
-   We do not provide support in terms of Docker (Compose) or Portainer specific
-   problems. If you choose to run Zammad via Docker, support is only provided
-   for the Zammad application.
+   We document the Zammad application and its Compose stack, not the
+   surrounding Docker tooling. If you choose to run Zammad via Docker,
+   support is only provided for the Zammad application.
 
 Prerequisites
 -------------
@@ -64,46 +64,27 @@ Step 3: Start the stack
    After the stack is ready, you can access Zammad via the configured Docker
    host and port, e.g. ``http://localhost:8080/``.
 
-With Portainer
-^^^^^^^^^^^^^^
+With a Graphical UI
+^^^^^^^^^^^^^^^^^^^
 
-The easiest way to get Zammad running is via a graphical Docker UI. We recommend
-`Portainer <https://www.portainer.io/>`_.
-For installation instructions, check out
-`Portainer's documentation <https://docs.portainer.io/>`_.
+Stack-capable Docker front ends (web UIs that create Compose stacks) deploy
+Zammad with the same values a repository build uses:
 
-Step 1: Add Stack
-   In the Portainer GUI (e.g. ``https://yourdomain.tld:9443``),
-   choose your target environment, select **Stacks** and
-   choose **Add stack** as you can see in the screenshot below.
+- **Repository**: ``https://github.com/zammad/zammad-docker-compose``
+- **Reference / branch**: ``master``
+- **Compose path**: ``docker-compose.yml``
 
-.. figure:: /images/install/docker-compose/portainer/portainer-stacks.png
-   :alt: Screenshot showing portainer UI with stacks section and highlighted "Add stack" button
+If your front end supports it and you'd rather add a Compose recipe than
+build from a repository, copy the default from `docker-compose.yml
+<https://raw.githubusercontent.com/zammad/zammad-docker-compose/master/docker-compose.yml>`_.
 
-Step 2: Build From Repository
-   Switch to **Repository** build method and provide the information below:
+Give the stack a name of your choice and deploy it. The first deployment may
+take a while until the Docker images are fetched. After the stack is ready,
+you can access Zammad via the configured Docker host and port,
+e.g. ``http://localhost:8080/``.
 
-   - **Name**: enter a desired name of the stack
-   - **Repository URL**: ``https://github.com/zammad/zammad-docker-compose``
-   - **Repository reference**: ``refs/heads/master``
-   - **Compose path**: ``docker-compose.yml`` (default)
-
-   In some cases, our default environment is not what a Docker Compose user is
-   looking for. You can customize the stack using pre-defined scenarios and
-   adjust environment variables. Jump to the
-   :ref:`the customization section <customizing-stack>` below to find more
-   information.
-
-.. figure:: /images/install/docker-compose/portainer/portainer-stack-creation.png
-   :alt: Screenshot showing stack creation with necessary information
-
-Step 3: Deploy the Stack
-   Finally, click the ``Deploy the stack`` button. The first time, it may take
-   some time until the Docker images are fetched.
-
-   After the stack is ready, you can access Zammad via the configured Docker
-   host and port, e.g. ``http://localhost:8080/``.
-
+For the clicks that are specific to your front end, see its own
+documentation.
 
 Exposing the Stack via HTTPS
 ----------------------------
@@ -155,54 +136,31 @@ How to Run Commands in the Stack
 Execute commands in your Docker stack by calling ``rails`` or ``rake`` via one
 of the following methods by using ``bundle exec``.
 
-.. tabs::
+Directly execute a specific command:
 
-   .. tab:: Docker Compose
+.. code-block:: console
 
-      Directly execute a specific command:
+   $ docker compose run --rm zammad-railsserver bundle exec rails r '...your rails command here...'
 
-      .. code-block:: console
+Run the interactive Rails console to manually enter Rails commands:
 
-         $ docker compose run --rm zammad-railsserver bundle exec rails r '...your rails command here...'
+.. code-block:: console
 
-      Run the interactive Rails console to manually enter Rails commands:
+   $ docker compose run --rm zammad-railsserver bundle exec rails c
 
-      .. code-block:: console
+Via ``docker compose exec``:
 
-         $ docker compose run --rm zammad-railsserver bundle exec rails c
+.. code-block:: console
 
-      Via ``docker compose exec``:
+   $ docker compose exec zammad-railsserver bundle exec rails r '...your rails command here...'
 
-      .. code-block:: console
+If you need to retrieve information from the Rails server, you can place
+for example ``pp`` (pretty print) in front of your Rails command. This
+leads to an output in your terminal.
 
-         $ docker compose exec zammad-railsserver bundle exec rails r '...your rails command here...'
-
-      If you need to retrieve information from the Rails server, you can place
-      for example ``pp`` (pretty print) in front of your Rails command. This
-      leads to an output in your terminal.
-
-   .. tab:: Portainer
-
-      In your Portainer GUI, go to the container view and select the running
-      Rails container from your Zammad stack. Click on the **Exec Console**
-      icon in the "Quick Actions" column, select the standard ``/bin/bash``
-      entrypoint and click **Connect**.
-
-      .. figure:: /images/install/docker-compose/portainer/portainer-exec-console.png
-         :alt:
-         :width: 70%
-
-      Run the interactive Rails console by executing:
-
-      .. code-block:: console
-
-         $ bundle exec rails c
-
-      Directly execute a specific command:
-
-      .. code-block:: console
-
-         $ bundle exec rails r '...your rails command here...'
+If you don't use the Docker Compose CLI, open a console on the running
+``zammad-railsserver`` container in your Docker front end and run the same
+``bundle exec`` commands there.
 
 Backup & Restore
 ----------------
@@ -210,6 +168,11 @@ Backup & Restore
 Because the backup and restore procedure is different than for the package
 installation, we created a dedicated
 :doc:`/appendix/backup-and-restore/docker-compose` page for that.
+
+.. _software-bill-of-materials:
+
+Software Bill of Materials
+--------------------------
 
 The Zammad image from 7.4 on carries a
 :doc:`Software Bill of Materials </appendix/software-bill-of-materials>`,

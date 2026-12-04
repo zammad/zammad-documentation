@@ -833,27 +833,34 @@ admits every container.
    the SSO container, and set the allowed IP addresses before you enable
    SSO.
 
-Portainer
-"""""""""
+Without Shell Access
+""""""""""""""""""""
 
-Without shell access to the Docker host, you can build and run the same
-container through the Portainer UI:
+If you can't reach the Docker host's console, a stack-capable Docker front
+end covers the same steps. The build context, the secret files and the
+service become an image, a volume and a small stack of its own:
 
-1. Under **Images**, choose **Build a new image**, upload a tarball that
-   contains the three files of ``zammad-sso/`` at its top level (not the
-   directory itself) and tag the image, e.g. ``zammad-sso:local``. The image
-   contains no keytab, so it holds no secret.
-2. Under **Volumes**, choose **Add volume** and create ``zammad-sso-secrets``.
-3. Put ``zammad.keytab`` and ``krb5.conf`` into the volume. Portainer Business
-   has a volume browser with upload. In the Community Edition, deploy a
+1. Build an image from a tarball that contains the three files of
+   ``zammad-sso/`` at its top level (not the directory itself) and tag the
+   image, e.g. ``zammad-sso:local``. The image contains no keytab, so it
+   holds no secret.
+2. Create a named volume, e.g. ``zammad-sso-secrets``.
+3. Put ``zammad.keytab`` and ``krb5.conf`` into the volume. Some front ends
+   offer a file upload for volumes. Uploaded and pasted files arrive with the
+   ownership and permissions the front end assigns, so both files need fixing
+   afterwards, whichever way you used. The SSO container reads them as user
+   ``33``: the keytab must end up owned by user ``33`` with mode ``0400``, and
+   ``krb5.conf`` must be readable by user ``33``. If your front end lets you
+   set ownership and permissions on upload, use that. Otherwise, deploy a
    throwaway container (``alpine`` with the command ``sleep infinity``) that
-   mounts the volume at ``/secrets``, paste the files through its console
-   (for example via ``base64 -d``), set owner ``33`` and mode ``0400`` on the
-   keytab, and remove the container again.
-4. Under **Stacks**, choose **Add stack** and deploy the SSO container with
-   the web editor as a stack of its own that joins the Zammad stack's
-   network. Replace ``<zammad-stack>`` with the name of your Zammad stack in
-   Portainer.
+   mounts the volume at ``/secrets``, paste the files through its console (for
+   example via ``base64 -d``) if you can't upload them, run ``chown 33
+   /secrets/zammad.keytab /secrets/krb5.conf``, ``chmod u+r
+   /secrets/krb5.conf`` and ``chmod 0400 /secrets/zammad.keytab`` in that
+   console and remove the container again.
+4. Deploy the SSO container as a stack of its own that joins the Zammad
+   stack's network. Replace ``<zammad-stack>`` with the name of your Zammad
+   stack.
 
    .. code-block:: yaml
 

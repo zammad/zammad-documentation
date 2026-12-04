@@ -34,7 +34,7 @@ Details tab
       knowledge base
     - **Forwarded Hostname / IP**: the host/IP of your Zammad instance
     - **Forward Port**: the port of your Zammad (by default ``8080`` in
-      Portainer deployment)
+      the Docker Compose stack)
 
     .. figure:: /images/appendix/custom-kb-url/npm-details-tab.png
         :alt: Screenshots shows NPM configuration dialog with details tab

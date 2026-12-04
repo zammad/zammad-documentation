@@ -67,9 +67,10 @@ It allows you to run several commands inside it.
 
          $ docker compose run --rm zammad-railsserver bundle exec rails c
 
-      .. tip:: If you use Portainer to manage your Docker containers,
-         you can even use a
-         :ref:`console via Portainer's GUI <docker-run-commands>`.
+      .. tip:: If you use a graphical Docker front end, you can open a
+         console on the ``zammad-railsserver`` container and run the same
+         commands there, see
+         :ref:`how to run commands in the stack <docker-run-commands>`.
 
    .. group-tab:: Package Installation
 
