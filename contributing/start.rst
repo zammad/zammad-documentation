@@ -43,16 +43,18 @@ branches.
 ``stable``
 """"""""""
 
-- This is the current stable release, e.g. Zammad 5.2.
+- This is the current stable release, e.g. Zammad 7.3.
 - Use this branch for production installations.
 - Supported with bug and security fixes - see also our `Security Policy`_.
 
 ``stable-x.y``
 """"""""""""""
 
-- These are the branches of old versions of Zammad like ``stable-5.1`` for
-  Zammad 5.1.
-- No support for bug or security issues is provided.
+- These are the branches of old versions of Zammad like ``stable-7.2`` for
+  Zammad 7.2.
+- The branch of the previous minor version is supported with security fixes -
+  see also our `Security Policy`_.
+- Older branches are not supported with bug or security fixes.
 
 .. _Security Policy: https://github.com/zammad/zammad/blob/develop/SECURITY.md
 
