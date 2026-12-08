@@ -115,7 +115,9 @@ See the :doc:`Docker Compose scenarios section
 <docker-compose/docker-compose-scenarios>` for supported use cases and detailed
 instructions on loading scenario files. To change individual settings, use the
 :doc:`Docker-specific environment variables
-</appendix/environment-variables>`.
+</appendix/environment-variables>`. If you increase web concurrency or add
+background workers, also check :ref:`docker-postgres-max-connections` to ensure
+PostgreSQL allows enough connections.
 
 If you deployed the stack with Docker Compose by cloning the repository, use
 its ``local/`` directory for files that belong only to your instance. See
@@ -161,6 +163,75 @@ leads to an output in your terminal.
 If you don't use the Docker Compose CLI, open a console on the running
 ``zammad-railsserver`` container in your Docker front end and run the same
 ``bundle exec`` commands there.
+
+.. _docker-postgres-max-connections:
+
+PostgreSQL Connections
+----------------------
+
+An unmodified Zammad Docker Compose stack can require up to ``200`` PostgreSQL
+connections, which is higher than PostgreSQL's own default of ``100``. To
+prevent connection exhaustion on a new stack, ``zammad-postgresql`` starts with
+``-c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}``, setting the limit to
+``200`` by default.
+
+.. note::
+   Because ``max_connections`` is passed on the PostgreSQL command line, it
+   overrides any ``max_connections`` value configured inside the PostgreSQL
+   data volume (for example in ``postgresql.conf``). Always change this limit
+   with the ``POSTGRES_MAX_CONNECTIONS`` environment variable rather than
+   editing files inside the database volume.
+
+Calculate Required Connections
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When you change web concurrency or add background worker processes (see
+:ref:`performance-tuning`), each extra process opens its own connection pool
+(``50`` connections by default). Calculate the recommended limit for your
+current configuration by running Zammad's Rake task inside the
+``zammad-railsserver`` container:
+
+.. code-block:: console
+
+   $ docker compose exec zammad-railsserver bundle exec rake zammad:db:max_connections
+
+Alternatively, if you prefer an ephemeral container:
+
+.. code-block:: console
+
+   $ docker compose run --rm zammad-railsserver bundle exec rake zammad:db:max_connections
+
+Run this task on ``zammad-railsserver`` so that ``WEB_CONCURRENCY=auto`` uses
+the CPU count available to that container. Answer the prompts for any concurrent
+cronjobs or manual ``rails`` commands you run alongside the stack.
+
+Change and Verify the Connection Limit
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+1. Set ``POSTGRES_MAX_CONNECTIONS`` in your ``.env`` file (or in your graphical
+   Docker front end's stack environment) to at least the calculated value, for
+   example:
+
+   .. code-block:: console
+
+      POSTGRES_MAX_CONNECTIONS=300
+
+2. Recreate the ``zammad-postgresql`` container so it picks up the updated
+   command-line flag:
+
+   .. code-block:: console
+
+      $ docker compose up -d zammad-postgresql
+
+3. Verify that the running PostgreSQL instance applied the new limit:
+
+   .. code-block:: console
+
+      $ docker compose exec zammad-postgresql sh -c 'psql -U "$POSTGRES_USER" -d "$ZAMMAD_DB" -c "SHOW max_connections;"'
+
+   If you use a graphical Docker front end, open a shell inside the running
+   ``zammad-postgresql`` container and run the same ``psql`` command to confirm
+   the active ``max_connections`` value.
 
 Backup & Restore
 ----------------
