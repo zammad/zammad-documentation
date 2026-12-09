@@ -169,17 +169,22 @@ If you don't use the Docker Compose CLI, open a console on the running
 PostgreSQL Connections
 ----------------------
 
-An unmodified Zammad Docker Compose stack can require up to ``200`` PostgreSQL
-connections, which is higher than PostgreSQL's own default of ``100``. To
-prevent connection exhaustion on a new stack, ``zammad-postgresql`` starts with
-``-c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}``, setting the limit to
-``200`` by default.
+An unmodified Zammad Docker Compose stack runs three long-lived Rails processes
+(web server, background worker and websocket server), requiring ``150``
+PostgreSQL connections at the default pool size of ``50``. Because that already
+exceeds PostgreSQL's upstream default of ``100``, ``zammad-postgresql`` starts
+with ``-c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}``. That leaves ``50``
+slots of headroom (minus ``3`` reserved for superuser connections, so ``197``
+usable slots in total) for transient Rails processes such as ``zammad-init`` or
+the readiness check in ``zammad-backup``.
 
 .. note::
-   Because ``max_connections`` is passed on the PostgreSQL command line, it
-   overrides any ``max_connections`` value configured inside the PostgreSQL
-   data volume (for example in ``postgresql.conf``). Always change this limit
-   with the ``POSTGRES_MAX_CONNECTIONS`` environment variable rather than
+   Because ``max_connections`` is passed unconditionally on the PostgreSQL
+   command line, it overrides any ``max_connections`` value configured inside
+   the PostgreSQL data volume (for example in ``postgresql.conf``). On existing
+   installations, a value previously tuned inside the data volume stops
+   applying after updating to a compose stack that passes this flag. Set
+   ``POSTGRES_MAX_CONNECTIONS`` to preserve or raise your limit instead of
    editing files inside the database volume.
 
 Calculate Required Connections
@@ -209,12 +214,17 @@ Change and Verify the Connection Limit
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 1. Set ``POSTGRES_MAX_CONNECTIONS`` in your ``.env`` file (or in your graphical
-   Docker front end's stack environment) to at least the calculated value, for
+   Docker front end's stack environment) above the calculated floor, for
    example:
 
    .. code-block:: console
 
       POSTGRES_MAX_CONNECTIONS=300
+
+   Treat the Rake task output as a floor because it adds no headroom for
+   PostgreSQL's ``3`` superuser-reserved connections or transient processes
+   such as ``zammad-init``, ``zammad-backup`` and ``docker compose run``
+   commands, each of which opens its own connection pool while running.
 
 2. Recreate the ``zammad-postgresql`` container so it picks up the updated
    command-line flag:
