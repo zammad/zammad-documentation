@@ -79,11 +79,14 @@ Zammad System Documentation
    /api/generic-cti/index
    /api/group
    /api/knowledgebase
+   /api/macro
    /api/notification
    /api/object
    /api/organization
+   /api/overview
    /api/report-profile
    /api/role
+   /api/scheduler
    /api/sla
    /api/ticket
    /api/trigger

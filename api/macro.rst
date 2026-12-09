@@ -1,0 +1,235 @@
+Macro
+=====
+
+.. note::
+
+   A macro is a named set of changes that an agent applies to a ticket in one
+   step, for example to close a ticket and tag it at the same time.
+
+   ``admin.macro`` is required for every endpoint except List and Show, which
+   ``ticket.agent`` may call as well. An agent only receives the macros that
+   are active and available in the groups they work in. See the
+   :admin-docs:`macro admin documentation </manage/macros.html>` for the
+   interface side of this feature.
+
+List
+----
+
+Required permission: ``admin.macro`` or ``ticket.agent``
+
+``GET``-Request sent: ``/api/v1/macros``
+
+Response:
+
+.. code-block:: json
+   :force:
+
+   # HTTP-Code 200 Ok
+
+   [
+      {
+         "id": 1,
+         "name": "Close and tag as spam",
+         "perform": {
+            "ticket.state_id": {"value": 4},
+            "ticket.tags": {"operator": "add", "value": "spam"},
+            "ticket.owner_id": {
+               "pre_condition": "current_user.id",
+               "value": ""
+            }
+         },
+         "active": true,
+         "ux_flow_next_up": "next_task",
+         "note": "example macro",
+         "updated_by_id": 1,
+         "created_by_id": 1,
+         "created_at": "2026-12-09T12:39:46.573Z",
+         "updated_at": "2026-12-09T12:39:46.573Z",
+         "group_ids": []
+      }
+   ]
+
+.. note::
+
+   An agent gets only active macros that either have no group or are assigned
+   to a group the agent may change or create tickets in. An admin gets every
+   macro, inactive ones included.
+
+Show
+----
+
+Required permission: ``admin.macro`` or ``ticket.agent``
+
+``GET``-Request sent: ``/api/v1/macros/{id}``
+
+Response is a single record, same shape as an entry of the List response. An
+agent gets ``403`` for an inactive macro and for a macro outside their groups.
+
+Create
+------
+
+Required permission: ``admin.macro``
+
+``POST``-Request sent: ``/api/v1/macros``
+
+.. code-block:: json
+
+   {
+      "name": "Close and tag as spam",
+      "perform": {
+         "ticket.state_id": {"value": 4},
+         "ticket.tags": {"operator": "add", "value": "spam"}
+      },
+      "ux_flow_next_up": "next_task",
+      "note": "Closes the ticket and tags it as spam.",
+      "active": true,
+      "group_ids": [1]
+   }
+
+``perform``
+   Takes the action map described in :ref:`Perform Actions <perform_actions>`.
+   A macro always acts on a ticket, so attribute updates start with
+   ``ticket.`` and the other actions keep their own keys.
+
+``group_ids``
+   Limits the macro to these groups, an empty list makes it available in
+   every group.
+
+``ux_flow_next_up``
+   Decides what the agent interface opens after the macro ran and takes
+   ``none``, ``next_task``, ``next_task_on_close`` or ``next_from_overview``.
+
+``note``
+   Free text, limited to 250 characters.
+
+Response:
+
+.. code-block:: json
+   :force:
+
+   # HTTP-Code 201 Created
+
+   {
+      "id": 3,
+      "name": "Close and tag as spam",
+      "perform": {
+         "ticket.state_id": {"value": 4},
+         "ticket.tags": {"operator": "add", "value": "spam"}
+      },
+      "active": true,
+      "ux_flow_next_up": "next_task",
+      "note": "Closes the ticket and tags it as spam.",
+      "updated_by_id": 3,
+      "created_by_id": 3,
+      "created_at": "2026-12-09T12:39:46.573Z",
+      "updated_at": "2026-12-09T12:39:46.548Z",
+      "group_ids": [
+         1
+      ]
+   }
+
+Update
+------
+
+Required permission: ``admin.macro``
+
+``PUT``-Request sent: ``/api/v1/macros/{id}``
+
+Same payload shape as Create. A partial payload updates only the fields it
+names, so ``{"active": false}`` deactivates a macro. ``perform`` is replaced
+as a whole, an action that is missing from the payload is removed from the
+macro. The response is the updated record, same shape as the Create
+response.
+
+Delete
+------
+
+Required permission: ``admin.macro``
+
+.. danger:: **This is a permanent removal**
+
+   Please note that removing macros cannot be undone.
+
+``DELETE``-Request sent: ``/api/v1/macros/{id}``
+
+Response:
+
+.. code-block:: json
+   :force:
+
+   # HTTP-Code 200 Ok
+
+   {}
+
+Search
+------
+
+Required permission: ``admin.macro``
+
+``GET``-Request sent: ``/api/v1/macros/search?query=spam``
+
+Response:
+
+.. code-block:: json
+   :force:
+
+   # HTTP-Code 200 Ok
+
+   [
+      {
+         "id": 1,
+         "name": "Close and tag as spam",
+         "perform": {
+            "ticket.state_id": {"value": 4},
+            "ticket.tags": {"operator": "add", "value": "spam"}
+         },
+         "active": true,
+         "ux_flow_next_up": "next_task",
+         "note": "example macro"
+      }
+   ]
+
+A ``POST`` to the same endpoint takes the query in the body, the remaining
+options for search requests are described in the
+:doc:`introduction </api/intro>`. Search answers with the full records, the
+example above is shortened to the fields a search is typically used for.
+
+Apply a Macro to a Ticket
+-------------------------
+
+Required permission: ``ticket.agent``. Without it the request still updates
+the ticket, but the macro is skipped.
+
+A macro has its own endpoints for the record, but none for running it.
+Zammad runs a macro as part of a ticket update, so the ticket change and the
+macro actions happen in one request.
+
+``PUT``-Request sent: ``/api/v1/tickets/{id}``
+
+.. code-block:: json
+
+   {
+      "macro.id": 1,
+      "macro.perform_changes": [
+         "ticket.state_id",
+         "ticket.tags",
+         "ticket.owner_id"
+      ]
+   }
+
+Both parameters are required. ``macro.perform_changes`` lists the actions
+Zammad runs after it saved the ticket, a key that is not in the macro's
+``perform`` is ignored. To run a whole macro, name every key of its
+``perform``. The agent interface sends a shorter list because it applies the
+field changes itself before it submits, so only the actions that need the
+saved ticket remain.
+
+A request that carries only ``macro.id`` or only ``macro.perform_changes``
+still updates the ticket and skips the macro without an error.
+
+.. note::
+
+   The group assignment of a macro decides which macros the agent interface
+   offers. The ticket update applies the macro you name by its id. The rest
+   of the payload and the response are described on the :doc:`ticket page
+   </api/ticket>`.
