@@ -12,6 +12,9 @@ Report Profile
    similarly-shaped condition object but does not validate referenced
    fields.
 
+   An :doc:`overview </api/overview>` takes the same ``condition`` shape and
+   adds ``order``, ``group_by`` and ``view`` for the ticket list it renders.
+
    See the :admin-docs:`report profiles admin documentation </manage/report-profiles.html>`
    for the UI-side picture of this feature.
 

@@ -220,3 +220,67 @@ Response:
    # HTTP-Code 200 Ok
 
    {}
+
+.. _perform_actions:
+
+Perform Actions
+---------------
+
+``perform`` maps an action to the fields it changes. Each key names the
+action, each value holds the parameters of that action. Most keys update a
+``ticket.`` field, the others are actions with parameters of their own.
+
+Attribute updates use ``ticket.<attribute>``, where attribute is the name of
+a ticket field. ``value`` carries the new value, and for a field that
+references another object Zammad accepts the id or the name, for a user the
+login or email address. Two optional keys change how ``value`` is
+written.
+
+.. code-block:: json
+
+   {
+      "ticket.state_id": {"value": 4},
+      "ticket.state": {"value": "closed"},
+      "ticket.tags": {"operator": "add", "value": "spam"}
+   }
+
+``operator``
+   Used by ``ticket.tags`` and takes ``add``, ``remove`` or ``replace``.
+
+``pre_condition``
+   Used by fields that reference a user. ``current_user.id`` writes the user
+   who caused the change, which is the agent for a manually applied macro and
+   the author of the ticket change for a trigger. ``specific`` writes the
+   user from ``value``. ``not_set`` writes the system user (id 1). On
+   ``ticket.unsubscribe`` it removes every subscription of the ticket
+   instead. A scheduler has no acting user, so ``current_user.id`` does not
+   apply there, use ``specific`` or ``not_set`` instead.
+
+``article.note``
+   Adds an internal article and requires ``subject``, ``body`` and
+   ``internal``.
+
+``notification.email``
+   Sends an email and requires ``recipient``, ``subject`` and ``body``.
+
+``notification.sms``
+   Sends an SMS and requires ``recipient`` and ``body``.
+
+``notification.webhook``
+   Calls a :doc:`webhook </api/webhook>` by its id and requires
+   ``webhook_id``.
+
+``ai.ai_agent``
+   Runs an AI agent and requires ``ai_agent_id``.
+
+``checklist.add_from_template``
+   Adds the checklist of a template and requires ``checklist_template_id``.
+
+``ticket.action``
+   Runs an action on the ticket itself. ``{"value": "delete"}`` deletes the
+   ticket, ``{"value": "data_privacy_deletion_task"}`` schedules it for
+   deletion by a data privacy task.
+
+Zammad checks the required parameters when the record is saved. A missing one
+is answered with ``422`` and a message that names the action and the key. A
+deleted ticket stops the remaining actions of the same ``perform``.
