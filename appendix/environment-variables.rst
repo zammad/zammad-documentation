@@ -333,9 +333,9 @@ POSTGRES_MAX_CONNECTIONS |docker|
    PostgreSQL service (passed via ``-c max_connections``). An unmodified Zammad
    stack needs ``150`` connections for its three long-lived Rails processes,
    which exceeds PostgreSQL's upstream default of ``100``. Setting ``200`` by
-   default provides ``50`` slots of headroom (``197`` usable slots after ``3``
-   superuser-reserved connections) for transient tasks such as ``zammad-init``
-   and ``zammad-backup``.
+   default leaves ``47`` usable slots above the ``150`` the stack needs
+   (PostgreSQL keeps ``3`` of the ``200`` for superusers, leaving ``197``
+   usable) for transient tasks such as ``zammad-init`` and ``zammad-backup``.
 
    Because this value is passed on the command line, it overrides any
    ``max_connections`` setting tuned inside the PostgreSQL data volume, so

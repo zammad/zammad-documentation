@@ -173,10 +173,10 @@ An unmodified Zammad Docker Compose stack runs three long-lived Rails processes
 (web server, background worker and websocket server), requiring ``150``
 PostgreSQL connections at the default pool size of ``50``. Because that already
 exceeds PostgreSQL's upstream default of ``100``, ``zammad-postgresql`` starts
-with ``-c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}``. That leaves ``50``
-slots of headroom (minus ``3`` reserved for superuser connections, so ``197``
-usable slots in total) for transient Rails processes such as ``zammad-init`` or
-the readiness check in ``zammad-backup``.
+with ``-c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}``. That leaves ``47``
+usable slots above the ``150`` the stack needs (PostgreSQL reserves ``3`` of
+the ``200`` for superusers, leaving ``197`` usable) for transient Rails
+processes such as ``zammad-init`` or the readiness check in ``zammad-backup``.
 
 .. note::
    Because ``max_connections`` is passed unconditionally on the PostgreSQL
