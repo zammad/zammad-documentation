@@ -13,10 +13,9 @@ Overview
    ``view=<link of the overview>``. It answers the tickets of that overview and
    their assets for the current user, which is what the agent interface fetches
    for its navigation bar. Without ``view`` it answers name, link, priority and
-   count of every overview. The desktop view uses the GraphQL
-   ``ticketsByOverview`` query instead, with the overview id. Both apply the
-   overview's conditions, ``current_user.id`` and out of office included, so a
-   ticket search that rebuilds the condition returns different tickets.
+   count of every overview. The endpoint applies the overview's conditions,
+   ``current_user.id`` and out of office included, so a ticket search that
+   rebuilds the condition returns different tickets.
 
 List
 ----

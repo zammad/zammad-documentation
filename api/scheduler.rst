@@ -7,9 +7,7 @@ Scheduler
    ``/jobs``. Every endpoint requires ``admin.scheduler``.
 
    A scheduler runs the actions of its ``perform`` on the objects that match
-   its ``condition``, at the times in its ``timeplan``. There is no GraphQL
-   query or mutation for schedulers, so the REST API is the only way to
-   manage one from outside. See the
+   its ``condition``, at the times in its ``timeplan``. See the
    :admin-docs:`scheduler admin documentation
    </manage/scheduler.html>` for the interface side of this feature.
 
