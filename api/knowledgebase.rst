@@ -486,9 +486,11 @@ Search
 ``POST``-Request sent: ``/api/v1/knowledge_bases/search``
 
 Any authenticated user may search, Zammad only returns the content the user
-may read. The answer lists every hit twice. ``result`` carries ``id`` and
-``type``, ``details`` adds ``title``, ``body``, ``url``, ``icon`` and
-``date``. The example shows one entry of ``details``.
+may read. Requests without credentials are allowed as well and return the
+published content only, which is how the public help site searches. The answer
+lists every hit twice. ``result`` carries ``id`` and ``type``, ``details`` adds
+``title``, ``url``, ``icon`` and ``date``, plus ``body`` on answers and
+``fontName`` on categories. The example shows one entry of ``details``.
 
 .. code-block:: json
 
@@ -518,11 +520,15 @@ may read. The answer lists every hit twice. ``result`` carries ``id`` and
 
 ``highlight_enabled``
    ``true`` by default, matched words are wrapped in ``<em>`` in ``title``
-   and ``body``. Set it to ``false`` for the plain text.
+   and ``body``. With ``false`` both fields still come back as escaped HTML,
+   only without the ``<em>``: ``5 < 10 & more`` reads ``5 &lt; 10 &amp; more``.
 
 ``page``, ``per_page`` and ``limit``
-   ``page`` and ``per_page`` paginate, ``limit`` caps the number of hits
-   instead.
+   ``page`` and ``per_page`` paginate, both optional. ``limit`` is a fallback
+   page size for callers without ``per_page``: it is used when ``per_page`` is
+   missing, defaults to 100 and is ignored when ``per_page`` is set. It does
+   not cap the hits of a paginated request, so ``{"page": 2, "limit": 5}``
+   answers hits 6 to 10.
 
 Response:
 

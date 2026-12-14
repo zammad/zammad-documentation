@@ -142,8 +142,10 @@ Required permission: ``admin.scheduler``
    article actions only work on tickets.
 
 ``disable_notification``
-   ``true`` by default, so the notification actions run silent unless the
-   payload sets it to ``false``.
+   ``true`` by default. It silences the change notifications Zammad sends for
+   the tickets the scheduler changes, not the actions of the ``perform``:
+   ``notification.email``, ``notification.sms`` and ``notification.webhook``
+   run and send even with ``true``.
 
 ``localization`` and ``timezone``
    Take ``system`` or a concrete locale and timezone for the notifications

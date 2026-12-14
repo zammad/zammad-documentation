@@ -245,7 +245,13 @@ written.
    }
 
 ``operator``
-   Used by ``ticket.tags`` and takes ``add``, ``remove`` or ``replace``.
+   Used by ``ticket.tags`` and takes ``add``, ``remove`` or ``replace``. On a
+   ``date`` or ``datetime`` attribute it takes ``relative`` instead: ``range``
+   names the unit (``minute``, ``hour``, ``day``, ``week``, ``month``,
+   ``year``) and ``value`` the number of units, counted from the time of the
+   change. ``{"operator": "relative", "range": "day", "value": 3}`` sets
+   ``ticket.pending_time`` to three days from now, a negative ``value`` counts
+   backward.
 
 ``pre_condition``
    Used by fields that reference a user. ``current_user.id`` writes the user

@@ -63,7 +63,8 @@ Required permission: ``admin.macro`` or ``ticket.agent``
 ``GET``-Request sent: ``/api/v1/macros/{id}``
 
 Response is a single record, same shape as an entry of the List response. An
-agent gets ``403`` for an inactive macro and for a macro outside their groups.
+agent gets ``404`` for an inactive macro and for a macro outside their groups,
+because the lookup only covers the macros the List endpoint returns.
 
 Create
 ------
@@ -197,8 +198,10 @@ example above is shortened to the fields a search is typically used for.
 Apply a Macro to a Ticket
 -------------------------
 
-Required permission: ``ticket.agent``. Without it the request still updates
-the ticket, but the macro is skipped.
+Required permission: ``ticket.agent`` with update access to the ticket's
+group, which Zammad checks on the ticket. Without it the request still answers,
+but the update is limited to the fields a customer may change and the macro is
+skipped.
 
 A macro has its own endpoints for the record, but none for running it.
 Zammad runs a macro as part of a ticket update, so the ticket change and the
@@ -218,18 +221,24 @@ macro actions happen in one request.
    }
 
 Both parameters are required. ``macro.perform_changes`` lists the actions
-Zammad runs after it saved the ticket, a key that is not in the macro's
-``perform`` is ignored. To run a whole macro, name every key of its
+Zammad runs after it saved the ticket. At least one listed key has to exist in
+the macro's ``perform``: a key the macro does not carry is ignored, and a list
+without a single matching key is answered with ``500`` and ``The given macro
+contains no valid actions, stopping!``, which also rolls back the ticket
+change of the same request. To run a whole macro, name every key of its
 ``perform``. The agent interface sends a shorter list because it applies the
 field changes itself before it submits, so only the actions that need the
 saved ticket remain.
 
+The macro itself has to be active, and the ticket's group has to be one of its
+``group_ids`` unless the macro has no groups. A macro that fails either check
+is skipped together with the ticket update of the same request: the request
+answers ``200`` with the unchanged ticket and creates no article. Check
+``active`` and ``group_ids`` before you name a macro. The agent interface lists
+the active macros of the groups the agent may change or create tickets in, a
+wider list that does not look at the ticket's group.
+
 A request that carries only ``macro.id`` or only ``macro.perform_changes``
-still updates the ticket and skips the macro without an error.
-
-.. note::
-
-   The group assignment of a macro decides which macros the agent interface
-   offers. The ticket update applies the macro you name by its id. The rest
-   of the payload and the response are described on the :doc:`ticket page
-   </api/ticket>`.
+still updates the ticket and skips the macro without an error. The rest of the
+payload and the response are described on the :doc:`ticket page
+</api/ticket>`.

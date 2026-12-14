@@ -7,13 +7,16 @@ Overview
    navigation bar.
 
    Every endpoint on this page, List and Show included, requires
-   ``admin.overview``. The REST API administers overviews. It has no endpoint
-   for the ticket list itself, so there is no agent-facing ticket list here.
+   ``admin.overview``. The REST API administers overviews.
 
-   To fetch the tickets of an overview, use the GraphQL ``ticketsByOverview``
-   query with the overview id. It returns the tickets the current user may
-   see. The ``/api/v1/ticket_overviews`` endpoint is bootstrap data for the
-   navigation bar, not an integration surface.
+   For the tickets of an overview use ``GET /api/v1/ticket_overviews`` with
+   ``view=<link of the overview>``. It answers the tickets of that overview and
+   their assets for the current user, which is what the agent interface fetches
+   for its navigation bar. Without ``view`` it answers name, link, priority and
+   count of every overview. The desktop view uses the GraphQL
+   ``ticketsByOverview`` query instead, with the overview id. Both apply the
+   overview's conditions, ``current_user.id`` and out of office included, so a
+   ticket search that rebuilds the condition returns different tickets.
 
 List
 ----
