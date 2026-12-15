@@ -219,17 +219,17 @@ Change and Verify the Connection Limit
 
 1. Set ``POSTGRES_MAX_CONNECTIONS`` in your ``.env`` file (or in your graphical
    Docker front end's stack environment) to at least the calculated floor plus
-   ``3`` for PostgreSQL's superuser-reserved connections, and leave additional
-   room for transient processes, for example:
+   the configured ``superuser_reserved_connections`` value (``3`` by default),
+   and leave additional room for transient processes, for example:
 
    .. code-block:: console
 
       POSTGRES_MAX_CONNECTIONS=300
 
    The Rake task output is only a floor because it adds no headroom for the
-   ``3`` superuser-reserved connections or transient processes such as
-   ``zammad-init``, ``zammad-backup`` and ``docker compose run`` commands, each
-   of which opens its own connection pool while running.
+   superuser-reserved connections or transient processes such as
+   ``zammad-init``, ``zammad-backup`` and ``docker compose run`` commands,
+   each of which opens its own connection pool while running.
 
 2. Recreate the ``zammad-postgresql`` container so it picks up the updated
    command-line flag:
