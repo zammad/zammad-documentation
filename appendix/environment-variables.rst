@@ -441,11 +441,14 @@ connections (set via ``POSTGRESQL_OPTIONS``):
 
    max_connections = connection_pool_size * total_zammad_processes
                      + superuser_reserved_connections
+                     + reserved_connections
 
-``superuser_reserved_connections`` is PostgreSQL's setting of the same name
-(default ``3``). The result is a minimum: leave additional headroom for
-transient processes such as ``zammad-init`` and ``zammad-backup``, which open a
-connection pool of their own while running.
+``superuser_reserved_connections`` and ``reserved_connections`` are
+PostgreSQL's settings of the same name (default ``3`` and ``0``). The Zammad
+role cannot use ``reserved_connections`` slots unless it is granted
+``pg_use_reserved_connections``. The result is a minimum: leave additional
+headroom for transient processes such as ``zammad-init`` and
+``zammad-backup``, which open a connection pool of their own while running.
 
 Count ``total_zammad_processes`` as:
 
