@@ -228,9 +228,9 @@ Change and Verify the Connection Limit
       POSTGRES_MAX_CONNECTIONS=300
 
    The Rake task output is only a floor because it adds no headroom for these
-   reserved connections or transient processes such as ``zammad-init``,
-   ``zammad-backup`` and ``docker compose run`` commands, each of which opens
-   its own connection pool while running.
+   reserved connections or transient processes that the prompts do not already
+   cover, such as ``zammad-init`` and ``zammad-backup``, each of which opens its
+   own connection pool while running.
 
 2. Recreate the ``zammad-postgresql`` container so it picks up the updated
    command-line flag:
