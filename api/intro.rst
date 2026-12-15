@@ -87,6 +87,43 @@ The response format will be a complete JSON response from a default Zammad
 instance. Please keep in mind that you may see more fields or general
 information in case you added objects or other information.
 
+Common Resource Endpoints
+-------------------------
+
+Most resources share the same set of endpoints and the same response codes.
+Their pages document what is specific to the resource and reuse the following
+conventions, for example with "same payload shape as Create".
+
+``GET /api/v1/{resource}``
+   Lists the records. A restricted user only gets the records they may see.
+
+``GET /api/v1/{resource}/{id}``
+   Returns one record, ``404`` if it does not exist.
+
+``POST /api/v1/{resource}``
+   Creates a record and answers with ``201`` and the stored record.
+
+``PUT /api/v1/{resource}/{id}``
+   Updates a record and answers with ``200`` and the stored record. A partial
+   payload is enough, fields that are missing keep their value.
+
+``DELETE /api/v1/{resource}/{id}``
+   Removes a record and answers with ``200`` and ``{}``.
+
+``/api/v1/{resource}/search``
+   Searches the resource. The parameters go into the body of a ``POST``
+   request or into the query string of a ``GET`` request, the options are
+   described under Search via API below.
+
+A field name the resource does not know is dropped without an error, so a
+typo in a field name saves the record without that change. The response
+carries the stored record, which shows what Zammad accepted.
+
+Many resources carry an ``active`` flag that switches them off without
+deleting them. What ``off`` means depends on the resource and is described on
+its page. Resources that can be limited to groups take ``group_ids``, an
+empty list makes the record available in every group.
+
 Content Type
 ------------
 
@@ -521,20 +558,24 @@ Some endpoints support a search query. These are:
 
 - :doc:`Audit Log <audit_log>`
 - :doc:`Groups <group>`
+- :doc:`Knowledge Base <knowledgebase>`
+- :doc:`Macros <macro>`
 - :doc:`Organizations <organization>`
+- :doc:`Overviews <overview>`
 - :doc:`Roles <role>`
+- :doc:`Scheduler <scheduler>`
 - :doc:`Tickets <ticket>`
 - :doc:`Users <user>`
 
 The following endpoints support a search query as well, but they are not
 explicitly covered in this documentation:
 
-- Chat Sessions
-- Knowledgebase
-- Macros
-- Overview
 - Templates
 - Text module
+
+Every endpoint in these lists accepts ``POST`` with the parameters in a JSON
+body. All but the knowledge base also accept them as a query string on
+``GET``.
 
 Search example
    ``GET``-Request sent: ``/api/v1/tickets/search?query=welcome``

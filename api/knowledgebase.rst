@@ -480,6 +480,82 @@ Response:
    }
 
 
+Search
+------
+
+``POST``-Request sent: ``/api/v1/knowledge_bases/search``
+
+Any authenticated user may search, Zammad only returns the content the user
+may read. Requests without credentials are allowed as well and return the
+published content only, which is how the public help site searches. The answer
+lists every hit twice. ``result`` carries ``id`` and ``type``, ``details`` adds
+``title``, ``url``, ``icon`` and ``date``, plus ``body`` on answers and
+``fontName`` on categories. The example shows one entry of ``details``.
+
+.. code-block:: json
+
+   {
+      "knowledge_base_id": 1,
+      "locale": "en-us",
+      "query": "ticket",
+      "limit": 5
+   }
+
+``knowledge_base_id`` and ``locale``
+   Select the knowledge base, which has to be active, and its locale such as
+   ``en-us``.
+
+``query``
+   The search string.
+
+``scope_id`` and ``index``
+   Limit the search to the answers below one category or to one kind of
+   result such as ``KnowledgeBase::Answer::Translation``.
+
+``flavor`` and ``url_type``
+   ``flavor`` takes ``public`` for the content of the help site or ``agent``
+   for the internal view, which also searches internal answers. ``url_type:
+   "agent"`` makes ``url`` point at the agent interface instead of the help
+   site.
+
+``highlight_enabled``
+   ``true`` by default, matched words are wrapped in ``<em>`` in ``title``
+   and ``body``. With ``false`` both fields still come back as escaped HTML,
+   only without the ``<em>``: ``5 < 10 & more`` reads ``5 &lt; 10 &amp; more``.
+
+``page``, ``per_page`` and ``limit``
+   ``page`` and ``per_page`` paginate, both optional. ``limit`` is a fallback
+   page size for callers without ``per_page``: it is used when ``per_page`` is
+   missing, defaults to 100 and is ignored when ``per_page`` is set. It does
+   not cap the hits of a paginated request, so ``{"page": 2, "limit": 5}``
+   answers hits 6 to 10.
+
+Response:
+
+.. code-block:: json
+   :force:
+
+   # HTTP-Code 200 Ok
+
+   {
+      "result": [
+         {"id": 33, "type": "KnowledgeBase::Answer::Translation"},
+         {"id": 23, "type": "KnowledgeBase::Answer::Translation"},
+         {"id": 11, "type": "KnowledgeBase::Answer::Translation"}
+      ],
+      "details": [
+         {
+            "id": 33,
+            "type": "KnowledgeBase::Answer::Translation",
+            "icon": "knowledge-base-answer",
+            "date": "2026-09-10T12:53:14.727Z",
+            "url": "/help/en-us/25-technical-support/33-my-device-is-not-detected-by-the-software",
+            "title": "My device is not detected by the software",
+            "body": "Support needs the device model and OS version for a <em>ticket</em>."
+         }
+      ]
+   }
+
 Change Knowledge Base Settings
 ------------------------------
 
