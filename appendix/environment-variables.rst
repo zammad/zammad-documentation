@@ -421,8 +421,11 @@ ZAMMAD_WEB_CONCURRENCY
    Default: unset
 
    Allows spawning ``n`` worker processes to allow more simultaneous connections
-   for Zammad's web UI. The value ``auto`` (lowercase) spawns one worker
-   process per available processor.
+   for Zammad's web UI. From Zammad 7.4 on, the value ``auto`` (lowercase) is
+   also accepted. It spawns one worker process per available processor, with
+   fractional CPU limits rounded down. If the available processor count is
+   below one, Puma runs in single mode with no worker process. Set an explicit
+   worker count if you need worker processes.
    In case you applied :doc:`Docker hardware resource limits </install/docker-compose/docker-compose-scenarios>`,
    the zammad-railsserver's CPU setting should match the value from this variable.
 
