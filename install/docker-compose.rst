@@ -192,39 +192,45 @@ Calculate Required Connections
 
 When you change web concurrency or add background worker processes (see
 :ref:`performance-tuning`), each extra process opens its own connection pool
-(``50`` connections by default). Calculate the recommended limit for your
-current configuration by running Zammad's Rake task inside the
-``zammad-railsserver`` container:
-
-.. code-block:: console
-
-   $ docker compose exec zammad-railsserver bundle exec rake zammad:db:max_connections
-
-Alternatively, if you prefer an ephemeral container:
+(``50`` connections by default). Calculate the requirement for your current
+configuration by running Zammad's Rake task in a new ``zammad-railsserver``
+container, which uses your current ``.env`` settings:
 
 .. code-block:: console
 
    $ docker compose run --rm zammad-railsserver bundle exec rake zammad:db:max_connections
 
-Run this task on ``zammad-railsserver`` so that ``WEB_CONCURRENCY=auto`` uses
-the CPU count available to that container. Answer the prompts for any concurrent
-cronjobs or manual ``rails`` commands you run alongside the stack.
+Alternatively, recreate ``zammad-railsserver`` and run the same command in the
+running container:
+
+.. code-block:: console
+
+   $ docker compose exec zammad-railsserver bundle exec rake zammad:db:max_connections
+
+``docker compose exec`` uses the environment of the existing container, so it
+only counts worker settings changed in ``.env`` after the container was
+recreated. Run this task on ``zammad-railsserver`` so that
+``WEB_CONCURRENCY=auto`` uses the CPU count available to that container. Answer
+the prompts for any concurrent cronjobs or manual ``rails`` commands you run
+alongside the stack.
 
 Change and Verify the Connection Limit
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 1. Set ``POSTGRES_MAX_CONNECTIONS`` in your ``.env`` file (or in your graphical
-   Docker front end's stack environment) above the calculated floor, for
-   example:
+   Docker front end's stack environment) to at least the calculated floor plus
+   the configured ``superuser_reserved_connections`` (``3`` by default) and
+   ``reserved_connections`` (``0`` by default) values, and leave additional
+   room for transient processes, for example:
 
    .. code-block:: console
 
       POSTGRES_MAX_CONNECTIONS=300
 
-   Treat the Rake task output as a floor because it adds no headroom for
-   PostgreSQL's ``3`` superuser-reserved connections or transient processes
-   such as ``zammad-init``, ``zammad-backup`` and ``docker compose run``
-   commands, each of which opens its own connection pool while running.
+   The Rake task output is only a floor because it adds no headroom for these
+   reserved connections or transient processes such as ``zammad-init``,
+   ``zammad-backup`` and ``docker compose run`` commands, each of which opens
+   its own connection pool while running.
 
 2. Recreate the ``zammad-postgresql`` container so it picks up the updated
    command-line flag:

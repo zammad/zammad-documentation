@@ -440,6 +440,15 @@ connections (set via ``POSTGRESQL_OPTIONS``):
 .. code-block:: text
 
    max_connections = connection_pool_size * total_zammad_processes
+                     + superuser_reserved_connections
+                     + reserved_connections
+
+``superuser_reserved_connections`` and ``reserved_connections`` are
+PostgreSQL's settings of the same name (default ``3`` and ``0``). The Zammad
+role cannot use ``reserved_connections`` slots unless it is granted
+``pg_use_reserved_connections``. The result is a minimum: leave additional
+headroom for transient processes such as ``zammad-init`` and
+``zammad-backup``, which open a connection pool of their own while running.
 
 Count ``total_zammad_processes`` as:
 
@@ -464,9 +473,9 @@ setting ``ZAMMAD_WEB_CONCURRENCY=2`` and
 connections) on top of the unmodified baseline. Thread settings such as
 ``ZAMMAD_PROCESS_DELAYED_JOBS_WORKER_THREADS`` do not add extra processes.
 
-After changing any worker or web concurrency setting, calculate the updated
-limit with ``bundle exec rake zammad:db:max_connections`` and update PostgreSQL
-accordingly:
+After changing any worker or web concurrency setting, calculate the Zammad
+process requirement with ``bundle exec rake zammad:db:max_connections``, add
+the reserved slots and headroom, and update PostgreSQL accordingly:
 
 - For Docker Compose deployments, set ``POSTGRES_MAX_CONNECTIONS`` as explained
   in :ref:`docker-postgres-max-connections`.
