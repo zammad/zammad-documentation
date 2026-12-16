@@ -1,6 +1,54 @@
 Organization
 ============
 
+Ticket Sharing
+--------------
+
+Every organization carries a ticket sharing mode that decides which of its
+users can see and update the tickets of the other members. It applies to
+primary and secondary members alike.
+
+``sharing_mode``
+   One of ``none``, ``per_role``, ``per_member`` or ``everyone``. An
+   organization created without ``shared`` or ``sharing_mode`` starts with
+   ``none``.
+
+``sharing_role_ids``
+   The role IDs selected under ``per_role``. Only active roles with
+   ``ticket.customer`` can be added. An empty list is allowed and grants
+   nothing.
+
+``sharing_member_ids``
+   The user IDs selected under ``per_member``. Only primary or secondary
+   members of the organization can be added. An empty list is allowed and
+   grants nothing.
+
+``shared``
+   A compatibility flag derived from the mode: ``false`` for ``none`` and
+   ``true`` for every other mode. Writing ``false`` sets ``none`` and writing
+   ``true`` sets ``everyone``, either of them dropping a selection. When a
+   request carries both ``sharing_mode`` and ``shared``, ``sharing_mode``
+   decides. A selection that belongs to another mode is dropped, and changing
+   the mode discards the other mode's selection.
+
+``sharing_roles``
+   With ``expand=true``, the names of the selected roles. The plain payload
+   carries the IDs but not the names.
+
+``shared``, ``sharing_mode``, ``sharing_role_ids``, ``sharing_member_ids`` and
+``sharing_roles`` are returned only to users with the ``admin.organization``
+permission. Agents without it and customers receive none of them, ``shared``
+included. A customer receives only ``id``, ``name`` and ``active``, and only
+for an organization they belong to. A ``GET`` request for any other
+organization answers ``403``.
+
+A change of the mode, of the flag or of a selection answers ``403`` and writes
+nothing for a user without the permission. Values that equal the stored ones
+are ignored, so a client that sends back what it read keeps working, for
+example ``shared: true`` on ``per_role`` or ``per_member``. A selection that is
+not a list of IDs and an unknown member answer ``422``; selections by name are
+ignored.
+
 List
 ----
 
@@ -25,6 +73,9 @@ Response:
          "id": 1,
          "name": "Zammad Foundation",
          "shared": true,
+         "sharing_mode": "everyone",
+         "sharing_role_ids": [],
+         "sharing_member_ids": [],
          "domain": "",
          "domain_assignment": false,
          "active": true,
@@ -42,6 +93,9 @@ Response:
       {
          "name": "Chrispresso Inc.",
          "shared": true,
+         "sharing_mode": "everyone",
+         "sharing_role_ids": [],
+         "sharing_member_ids": [],
          "domain": "",
          "domain_assignment": false,
          "active": true,
@@ -62,6 +116,9 @@ Response:
       {
          "name": "Awesome Customer Inc.",
          "shared": true,
+         "sharing_mode": "everyone",
+         "sharing_role_ids": [],
+         "sharing_member_ids": [],
          "domain": "",
          "domain_assignment": false,
          "active": true,
@@ -83,6 +140,9 @@ Response:
          "id": 4,
          "name": "Good Customer Inc.",
          "shared": true,
+         "sharing_mode": "everyone",
+         "sharing_role_ids": [],
+         "sharing_member_ids": [],
          "domain": "",
          "domain_assignment": false,
          "active": true,
@@ -120,6 +180,9 @@ Response:
       "id": 2,
       "name": "Chrispresso Inc.",
       "shared": true,
+      "sharing_mode": "everyone",
+      "sharing_role_ids": [],
+      "sharing_member_ids": [],
       "domain": "",
       "domain_assignment": false,
       "active": true,
@@ -148,7 +211,8 @@ Required permission: ``admin.organization``
 
    {
       "name": "Sample Corp.",
-      "shared": false,
+      "sharing_mode": "per_role",
+      "sharing_role_ids": [3],
       "domain": "example.com",
       "domain_assignment": true,
       "active": true,
@@ -171,7 +235,10 @@ Response:
    {
       "id": 5,
       "name": "Sample Corp.",
-      "shared": false,
+      "shared": true,
+      "sharing_mode": "per_role",
+      "sharing_role_ids": [3],
+      "sharing_member_ids": [],
       "domain": "example.com",
       "domain_assignment": true,
       "active": true,
@@ -199,7 +266,8 @@ Required permission: ``admin.organization``
 
    {
       "name": "Sample Corp.",
-      "shared": false,
+      "sharing_mode": "per_member",
+      "sharing_member_ids": [10],
       "domain": "",
       "domain_assignment": false,
       "active": true,
@@ -220,7 +288,10 @@ Response:
    {
       "id": 5,
       "name": "Sample Corp.",
-      "shared": false,
+      "shared": true,
+      "sharing_mode": "per_member",
+      "sharing_role_ids": [],
+      "sharing_member_ids": [10],
       "domain": "",
       "domain_assignment": false,
       "active": true,

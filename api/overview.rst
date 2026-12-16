@@ -71,6 +71,11 @@ Response:
       }
    ]
 
+``organization_shared`` gates the overview on the requesting customer holding
+a ticket sharing grant in one of their organizations. It no longer means that
+the organization is shared with every member, and customers without a grant do
+not see the overview.
+
 Show
 ----
 

@@ -73,7 +73,8 @@ column names what a tool does with the data: ``read`` changes nothing,
    * - ``get_organization``
      - read
      - Reads an organization with its domain, VIP flag, note, custom fields and
-       members.
+       members. For admins of organizations it also returns the ticket sharing
+       mode.
    * - ``get_overview_tickets``
      - read
      - Reads the tickets of an overview, such as "My Assigned Tickets".

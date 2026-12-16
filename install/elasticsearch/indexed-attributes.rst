@@ -619,9 +619,9 @@ Organization
    * - note
      - ``Manufacturer of individual coffee products.``
      - Note being available via web, console and API
-   * - shared
-     - ``true``, ``false``
-     - Defines if the organization is a sharing one
+   * - sharing_mode
+     - ``none``, ``per_role``, ``per_member``, ``everyone``
+     - Which users can see and update the tickets of the other members
    * - updated_at
      - ``2021-03-22T12:47:54.807Z``
      - Last update time

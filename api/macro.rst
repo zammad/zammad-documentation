@@ -201,8 +201,9 @@ Apply a Macro to a Ticket
 Required permission: ``ticket.agent`` with update access to the ticket's
 group, which Zammad checks on the ticket. An agent without it is refused with
 ``403``, or with ``422`` on a closed ticket. For the customer of the ticket or
-a member of its shared organization the request still answers, but the update
-is limited to the fields a customer may change and the macro is skipped.
+a customer who holds a ticket sharing grant in the ticket's organization the
+request still answers, but the update is limited to the fields a customer may
+change and the macro is skipped.
 
 A macro has its own endpoints for the record, but none for running it.
 Zammad runs a macro as part of a ticket update, so the ticket change and the

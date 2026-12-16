@@ -854,7 +854,7 @@ Show
 ----
 
 Required permission: ``ticket.agent`` **or** ``admin.user`` **or**
-``ticket.customer`` (shared organization)
+``ticket.customer`` (own account or users of one of the same organizations)
 
 .. note:: Technically, any listings will return user's own information only.
 
