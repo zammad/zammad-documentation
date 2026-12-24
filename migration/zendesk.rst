@@ -276,6 +276,32 @@ consider using the console over the browser version.
 
       .. include:: /migration/includes/commands-after-migration.include.rst
 
+Before You Cancel Zendesk
+-------------------------
+
+You lose access to your Zendesk data when you cancel, and Zendesk starts to
+`delete it permanently`_ 90 days later. Check the migrated tickets first. You
+may also want to keep an `export of your Zendesk data`_, so you can look up the
+original tickets later.
+
+- The account owner has to ask Zendesk to turn exports on, so ask early.
+- The export isn't available on Zendesk's Team plans.
+- Choose JSON for tickets. The CSV export has no comments. The JSON export
+  leaves out the comments of tickets with more than 1 MB of data.
+
+JSON files are hard to read. `Ticket Archive Maker`_ is a third-party tool that
+turns the JSON export into pages you can search offline. It's free for your 100
+newest tickets and paid above that.
+
+.. _delete it permanently:
+  https://support.zendesk.com/hc/en-us/articles/6936362778522
+
+.. _export of your Zendesk data:
+  https://support.zendesk.com/hc/en-us/articles/4408886165402
+
+.. _Ticket Archive Maker:
+  https://traqxsoftware.com/ticket-archive-maker
+
 After Migration
 ---------------
 
